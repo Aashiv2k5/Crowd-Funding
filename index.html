@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CrowdfundIt - Simple Crowdfunding Platform</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      perspective: 1000px;
+    }
+
+    .floating-shapes {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: -1;
+    }
+    .shape {
+      position: absolute;
+      background: linear-gradient(45deg, #ffeaa7, #fab1a0);
+      border-radius: 50%;
+      animation: float 6s ease-in-out infinite;
+      opacity: 0.1;
+    }
+    .shape:nth-child(1) { width: 80px; height: 80px; top: 10%; left: 10%; animation-delay: 0s; }
+    .shape:nth-child(2) { width: 120px; height: 120px; top: 70%; left: 80%; animation-delay: 2s; }
+    .shape:nth-child(3) { width: 60px; height: 60px; top: 40%; left: 70%; animation-delay: 4s; }
+    @keyframes float {
+      0%,100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(180deg); }
+    }
+
+    .main-container {
+      max-width: 700px; margin: 40px auto; background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(20px); border-radius: 30px; padding: 40px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1), 0 0 0 1px rgba(255,255,255,0.2);
+      transform-style: preserve-3d; transition: all 0.3s cubic-bezier(0.25,0.8,0.25,1);
+    }
+    .main-container:hover {
+      transform: translateY(-5px) rotateX(2deg);
+      box-shadow: 0 30px 60px rgba(0,0,0,0.15), 0 0 0 1px rgba(255,255,255,0.3);
+    }
+
+    .title {
+      background: linear-gradient(135deg, #ff9a9e, #fecfef, #fecfef);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      text-align: center; font-size: 3rem; font-weight: 700; margin-bottom: 10px;
+      animation: titleGlow 3s ease-in-out infinite alternate;
+    }
+    @keyframes titleGlow {
+      from { filter: drop-shadow(0 0 5px rgba(255,154,158,0.3)); }
+      to { filter: drop-shadow(0 0 20px rgba(254,207,239,0.6)); }
+    }
+    .subtitle { text-align: center; color: #6c5ce7; margin-bottom: 40px; font-weight: 300; opacity: 0.8; }
+
+    .project-form {
+      background: linear-gradient(135deg, #a8e6cf, #dcedc8);
+      padding: 30px; border-radius: 20px; margin-bottom: 40px;
+    }
+    .form-title { font-size: 1.5rem; font-weight: 600; margin-bottom: 20px; color: #2d3436; }
+    .form-input {
+      width: 100%; padding: 15px 20px; margin-bottom: 15px; border: none;
+      border-radius: 15px; background: rgba(255,255,255,0.8); font-size: 1rem;
+    }
+    .form-input:focus {
+      outline: none; background: rgba(255,255,255,0.95);
+      box-shadow: 0 0 0 3px rgba(168,230,207,0.3);
+    }
+    .form-textarea { resize: vertical; min-height: 80px; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff9a9e, #fecfef);
+      color: white; padding: 15px 30px; border: none; border-radius: 25px;
+      font-size: 1rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+
+    .projects-title { font-size: 2rem; font-weight: 600; margin-bottom: 30px; text-align: center; }
+
+    .project-card {
+      background: linear-gradient(135deg, #ffeaa7, #fab1a0);
+      border-radius: 20px; padding: 30px; margin-bottom: 30px;
+    }
+    .project-title { font-size: 1.5rem; font-weight: 600; margin-bottom: 15px; }
+    .project-desc { color: #636e72; margin-bottom: 20px; line-height: 1.6; }
+    .project-stats { margin-bottom: 20px; font-weight: 500; }
+
+    .progress-bar {
+      background: rgba(255,255,255,0.3); border-radius: 15px; height: 20px;
+      margin-bottom: 15px; overflow: hidden;
+    }
+    .progress-fill { height: 100%; border-radius: 15px; transition: all 0.8s; }
+    .progress-funded { background: linear-gradient(135deg, #00b894, #55efc4); }
+    .progress-active { background: linear-gradient(135deg, #ff7675, #fd79a8); }
+
+    .donate-form { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+    .donate-input {
+      flex: 1; min-width: 120px; padding: 12px 18px; border: none;
+      border-radius: 15px; background: rgba(255,255,255,0.8);
+      font-size: 1rem;
+    }
+    .btn-donate {
+      background: linear-gradient(135deg, #74b9ff, #0984e3);
+      color: white; padding: 12px 25px; border: none; border-radius: 15px;
+      font-weight: 600; cursor: pointer;
+    }
+    .btn-donate:hover { opacity: 0.9; }
+
+    .donors-list { color: #636e72; font-size: 0.9rem; margin-top: 15px; }
+    .no-projects { text-align: center; color: #b2bec3; font-style: italic; padding: 40px; }
+    .goal-reached { color: #00b894; font-weight: 600; }
+
+    @media (max-width: 768px) {
+      .main-container { margin: 20px; padding: 20px; }
+      .title { font-size: 2rem; }
+      .donate-form { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-shapes">
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+  </div>
+
+<script>
+// Simple Frontend-Only Crowdfunding Platform
+
+// Create main container
+const app = document.createElement('div');
+app.className = 'main-container';
+app.innerHTML = `
+  <h1 class="title">CrowdfundIt</h1>
+  <p class="subtitle">A crowdfunding platform</p>
+  <div class="project-form">
+    <h2 class="form-title">Create a Project</h2>
+    <form id="newProject">
+      <input type="text" id="projTitle" placeholder="Project Title" required class="form-input">
+      <textarea id="projDesc" placeholder="Project Description" required class="form-input form-textarea"></textarea>
+      <input type="number" id="projGoal" placeholder="Funding Goal ($)" min="1" required class="form-input">
+      <button type="submit" class="btn-primary">Create Project</button>
+    </form>
+  </div>
+  <h2 class="projects-title">Projects</h2>
+  <div id="projectsList"></div>
+`;
+document.body.appendChild(app);
+
+// LocalStorage helpers
+function getProjects() {
+  return JSON.parse(localStorage.getItem('cf_projects') || '[]');
+}
+function saveProjects(projects) {
+  localStorage.setItem('cf_projects', JSON.stringify(projects));
+}
+
+// Render all projects
+function renderProjects() {
+  const projects = getProjects();
+  const list = document.getElementById('projectsList');
+  if (!projects.length) {
+    list.innerHTML = `<div class="no-projects">No projects yet. Be the first to create one!</div>`;
+    return;
+  }
+  list.innerHTML = '';
+
+  projects.forEach((proj, idx) => {
+    const percent = Math.min(100, Math.round((proj.raised / proj.goal) * 100));
+    const funded = proj.raised >= proj.goal;
+
+    const projectDiv = document.createElement('div');
+    projectDiv.className = 'project-card';
+    projectDiv.innerHTML = `
+      <h3 class="project-title">${proj.title}</h3>
+      <div class="project-desc">${proj.desc.replace(/\n/g, '<br>')}</div>
+      <div class="project-stats">
+        <strong>Goal:</strong> ₹${proj.goal.toLocaleString()}<br>
+        <strong>Raised:</strong> ₹${proj.raised.toLocaleString()}
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill ${funded ? 'progress-funded' : 'progress-active'}" style="width:${percent}%"></div>
+      </div>
+      <div style="margin-bottom:15px;">
+        ${percent}% funded ${funded ? '<span class="goal-reached">(Goal Reached!)</span>' : ''}
+      </div>
+      <form class="donateForm donate-form" data-idx="${idx}" style="display:${funded ? 'none' : 'flex'};">
+        <input type="number" min="1" max="${proj.goal - proj.raised}" placeholder="Amount (₹)" required class="donate-input">
+        <button type="submit" class="btn-donate">Donate</button>
+      </form>
+      <div class="donors-list">
+        ${proj.donors.length ? `<strong>Donors:</strong> ${proj.donors.map(d=>d.name).join(', ')}` : 'No donors yet.'}
+      </div>
+    `;
+    list.appendChild(projectDiv);
+  });
+
+  // Attach donate handlers
+  document.querySelectorAll('.donateForm').forEach(form => {
+    form.onsubmit = function(e) {
+      e.preventDefault();
+      const idx = +form.getAttribute('data-idx');
+      const amountInput = form.querySelector('.donate-input');
+      let amount = parseFloat(amountInput.value);
+
+      if (isNaN(amount) || amount <= 0) {
+        alert("Please enter a valid donation amount");
+        return;
+      }
+      amount = Math.round(amount * 100) / 100;
+
+      const projects = getProjects();
+      if (!projects[idx]) {
+        alert("Project not found");
+        return;
+      }
+      if (projects[idx].raised >= projects[idx].goal) {
+        alert("This project has already reached its funding goal!");
+        return;
+      }
+
+      let name = prompt("Enter your name (for donor list):", "Anonymous");
+      if (name === null) return;
+      if (!name.trim()) name = "Anonymous";
+
+      const remaining = projects[idx].goal - projects[idx].raised;
+      if (amount > remaining) {
+        if (confirm(`Only $${remaining.toFixed(2)} is left to reach the goal. Donate that amount instead?`)) {
+          amount = remaining;
+        } else {
+          return;
+        }
+      }
+
+      projects[idx].raised = Math.round((projects[idx].raised + amount) * 100) / 100;
+      projects[idx].donors.push({ name: name.trim(), amount });
+
+      saveProjects(projects);
+      alert(`Thank you ${name.trim()}! Your donation of ₹${amount.toFixed(2)} has been recorded successfully.`);
+
+      amountInput.value = '';
+      renderProjects();
+    };
+  });
+}
+
+// Handle new project creation
+document.getElementById('newProject').onsubmit = function(e) {
+  e.preventDefault();
+  const title = document.getElementById('projTitle').value.trim();
+  const desc = document.getElementById('projDesc').value.trim();
+  const goal = parseInt(document.getElementById('projGoal').value, 10);
+  if (!title || !desc || !goal || goal < 1) return;
+
+  const projects = getProjects();
+  projects.push({ title, desc, goal, raised: 0, donors: [] });
+  saveProjects(projects);
+
+  document.getElementById('newProject').reset();
+  renderProjects();
+};
+
+// Initial render
+renderProjects();
+</script>
+</body>
+</html>
